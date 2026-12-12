@@ -1,3 +1,4 @@
+// Implementation: fetches OpenWeatherMap weather/geocoding and AQICN AQI data, then queries Gemini 2.0 Flash for weather insights.
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // Access environment variables from window.ENV
@@ -5,11 +6,12 @@ const open_api = window.ENV?.OPENWEATHER_API_KEY
 const aqicn_api = window.ENV?.AQICN_API_KEY 
 const gemini_key = window.ENV?.GEMINI_API_KEY 
 
-const getweatherinfo = (lat, long, aqicn_url, gemini_key, open_api) => {
+// Stores the most recent weather snapshot so the query button needs only one listener.
+let latestWeather = null;
 
-    // gemini related stuffs
-    const genAI = new GoogleGenerativeAI(gemini_key);
-    const gemini_run = async (temperature, feels, city, weather, aqi, query_text) => {
+// gemini related stuffs
+const genAI = new GoogleGenerativeAI(gemini_key);
+const gemini_run = async (temperature, feels, city, weather, aqi, query_text) => {
     // For text-only input, use the gemini-pro model
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash"});
     const prompt = `
@@ -27,8 +29,10 @@ const getweatherinfo = (lat, long, aqicn_url, gemini_key, open_api) => {
     console.log(query_text)
     // document.write(text)
     // console.log(text);
-    document.getElementById("weather-description").innerHTML = text
-    }
+    document.getElementById("weather-description").textContent = text;
+}
+
+const getweatherinfo = (lat, long, aqicn_url, open_api) => {
 
 // weather related stuffs beings from here
 
@@ -57,19 +61,19 @@ const getweatherinfo = (lat, long, aqicn_url, gemini_key, open_api) => {
         })
         .then(data => {
             let aqi = data['data']['aqi']
-            let element = [".temp", ".feels-like", ".city", ".condition", ".aqi"]
-            let weatherinfo = [current_temperature, feels_like, city_name, weather_condition, aqi]
+            const fields = [
+                [".temp", "Temperature", current_temperature],
+                [".feels-like", "Feels Like", feels_like],
+                [".city", "City", city_name],
+                [".condition", "Condition", weather_condition],
+                [".aqi", "AQI", aqi],
+            ];
 
-            for(let i = 0; i < element.length; i++){
-                let selector = document.querySelector(element[i]);
-                selector.textContent += weatherinfo[i]
+            for (const [selector, label, value] of fields) {
+                document.querySelector(selector).textContent = `${label}: ${value}`;
             }
-            const generate_text = () =>{
-                let query_text = document.getElementById("query-txt").value
-                gemini_run(current_temperature, feels_like, city_name, weather_condition, aqi, query_text)
-            }
-            document.getElementById("query-btn").addEventListener("click", () =>{generate_text()});
 
+            latestWeather = { current_temperature, feels_like, city_name, weather_condition, aqi };
         })
     }
 
@@ -82,7 +86,7 @@ const getcoords = () => {
         let lat = position.coords.latitude;
         let long = position.coords.longitude;
         const aqicn_url = `https://api.waqi.info/feed/geo:${lat};${long}/?token=${aqicn_api}`
-        getweatherinfo(lat, long, aqicn_url, gemini_key, open_api)
+        getweatherinfo(lat, long, aqicn_url, open_api)
     })
 }
 
@@ -93,7 +97,7 @@ const start = () => {
 
 // use api key in URL
     const aqicn_url = `https://api.waqi.info/feed/${city}/?token=${aqicn_api}`
-    const geocode = `http://api.openweathermap.org/geo/1.0/direct?q=${city},&limit=1&appid=${open_api}`
+    const geocode = `https://api.openweathermap.org/geo/1.0/direct?q=${city},&limit=1&appid=${open_api}`
 
     fetch(geocode)
     .then(response => {
@@ -104,7 +108,7 @@ const start = () => {
         console.log(data);
         let lat = data[0]['lat']
         let long = data[0]['lon']
-        getweatherinfo(lat, long, aqicn_url, gemini_key, open_api);
+        getweatherinfo(lat, long, aqicn_url, open_api);
 
         
     })
@@ -112,3 +116,18 @@ const start = () => {
 
 document.getElementById("fetchinfo").addEventListener("click", () =>{start()});
 document.getElementById("current-location").addEventListener("click", () => {getcoords()});
+document.getElementById("query-btn").addEventListener("click", () => {
+    if (!latestWeather) {
+        document.getElementById("weather-description").textContent = "Fetch weather for a location first!";
+        return;
+    }
+    const query_text = document.getElementById("query-txt").value;
+    gemini_run(
+        latestWeather.current_temperature,
+        latestWeather.feels_like,
+        latestWeather.city_name,
+        latestWeather.weather_condition,
+        latestWeather.aqi,
+        query_text
+    );
+});
