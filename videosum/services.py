@@ -1,10 +1,16 @@
+# Implementation: downloads YouTube videos, extracts WAV audio, transcribes via AssemblyAI, and summarizes with OpenAI.
 import moviepy.editor as mp
 import assemblyai as aai
 import yt_dlp
 import os
 import subprocess
+from pathlib import Path
 from typing import Dict, Any, Optional, List
 from utils import generate_text_with_openai, get_assemblyai_key
+
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_OUTPUT_FILE = str(BASE_DIR / "output.txt")
+DEFAULT_VIDEOS_DIR = str(BASE_DIR / "videos")
 
 def download_youtube_video(video_url: str, folder_path: str) -> List[str]:
     """
@@ -99,7 +105,7 @@ def summarize_transcript(transcript: str) -> str:
     print("Summarizing transcript...")
     return generate_text_with_openai(prompt)
 
-def append_to_file(summary: str, video_name: str, output_file: str = r"D:\AiTools\videosum\output.txt") -> None:
+def append_to_file(summary: str, video_name: str, output_file: str = DEFAULT_OUTPUT_FILE) -> None:
     try:
         with open(output_file, 'a', encoding="utf-8") as f:
             f.write(f"Video: {video_name}\n")
@@ -109,7 +115,7 @@ def append_to_file(summary: str, video_name: str, output_file: str = r"D:\AiTool
     except Exception as e:
         print(f"Error appending to file: {e}")
 
-def process_video(video_url: str, folder_path: str = r"D:\AiTools\videosum\videos") -> Dict[str, Any]:
+def process_video(video_url: str, folder_path: str = DEFAULT_VIDEOS_DIR) -> Dict[str, Any]:
     try:
         # Download the video
         downloaded_files = download_youtube_video(video_url, folder_path)
