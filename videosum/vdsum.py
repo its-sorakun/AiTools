@@ -1,16 +1,19 @@
+# Implementation: Flask and Flask-RESTX API server exposing YouTube video summarization endpoints.
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
 from services import process_video
 from utils import load_env
 from typing import Dict, Any
+from pathlib import Path
 import os
 
 # Load environment variables
 load_env()
 
-# Ensure videos directory exists
-os.makedirs(r"D:\AiTools\videosum\videos", exist_ok=True)
+# Ensure videos directory exists relative to this module
+VIDEOS_DIR = Path(__file__).resolve().parent / "videos"
+os.makedirs(VIDEOS_DIR, exist_ok=True)
 
 # Initialize Flask app
 app = Flask(__name__)
