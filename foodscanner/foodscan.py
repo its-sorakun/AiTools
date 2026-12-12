@@ -1,3 +1,4 @@
+# Implementation: Flask and Flask-RESTX API server for FoodScanner barcode lookup and nutritional analysis.
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from flask_restx import Api, Resource, fields
@@ -47,12 +48,12 @@ def main() -> Any:
 @app.route('/foodscan.css')
 def return_css() -> Any:
     """Return the CSS file."""
-    return render_template('foodscan.css')
+    return app.send_static_file('foodscan.css')
 
 @app.route('/foodscanner.js')
 def return_js() -> Any:
     """Return the JavaScript file."""
-    return render_template('foodscanner.js')
+    return app.send_static_file('foodscanner.js')
 
 # API endpoints with Swagger documentation
 @scan_ns.route('')
