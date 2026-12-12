@@ -1,9 +1,14 @@
+# Implementation: loads repository-level environment variables and wraps OpenAI chat completions for WebSummary.
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
+# Resolve .env relative to the repository root so the app works from any directory.
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+
 def load_env():
-    load_dotenv(dotenv_path=r"D:\AiTools\.env")
+    load_dotenv(dotenv_path=ENV_PATH)
 
 def get_openai_client() -> OpenAI:
     load_env()
