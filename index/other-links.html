@@ -1,3 +1,4 @@
+<!-- Implementation: landing hub linking all AI Tools frontends and local Flask services using relative paths. -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,10 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>AI Can help</title>
-    <link rel="stylesheet" type="text/css" href="D:\AiTools\index\css\other-style.css">
-    <!-- <link rel="stylesheet" href="/index/css/social-media.css"> -->
-    <script src="D:/AiTools/index/js/social-media.js"></script>
-    <script src="D:/AiTools/index/js/other-links-hover.js"></script> 
+    <link rel="stylesheet" type="text/css" href="css/other-style.css">
+    <!-- <link rel="stylesheet" href="css/social-media.css"> -->
+    <script src="js/social-media.js"></script>
+    <script src="js/other-links-hover.js"></script> 
 
     <!-- custom css fonts -->
     <link href="https://fonts.googleapis.com/css?family=Fjalla+One&display=swap" rel="stylesheet">
@@ -22,16 +23,16 @@
     <div id="main-content">
         <ul type="none">
             <li>
-                <a href="D:/AiTools/videosum/templates/websummary.html" onmouseover="hovertrigger()" onmouseout="hoverouttrigger()" id="hov" target="_blank">YouTube Video Summariser</a>
+                <a href="../videosum/templates/websummary.html" onmouseover="hovertrigger()" onmouseout="hoverouttrigger()" id="hov" target="_blank">YouTube Video Summariser</a>
             </li>
             <li>
-                <a href="http://127.0.0.1:5500/WebSummary/templates/websummary.html" onmouseover="animehoverin()" id="best-anime" onmouseout="animehoverout()" target="_blank">AI Webpage Summariser</a>
+                <a href="../WebSummary/templates/websummary.html" onmouseover="animehoverin()" id="best-anime" onmouseout="animehoverout()" target="_blank">AI Webpage Summariser</a>
             </li>
             <li>
-                <a href="http://127.0.0.1:5500/todolist/list.html" id="fb" onmouseover="fb() " onmouseout="fbout()" target="_blank">AI Based Journal Application</a>
+                <a href="../todolist/list.html" id="fb" onmouseover="fb() " onmouseout="fbout()" target="_blank">AI Based Journal Application</a>
             </li>
             <li>
-                <a href="http://127.0.0.1:5500/AiWeather/javascript/AiWeather.html" target="_blank" id="weather" onmouseover="win() " onmouseout="wout()">AI Based Weather Application</a>
+                <a href="../AiWeather/javascript/AiWeather.html" target="_blank" id="weather" onmouseover="win() " onmouseout="wout()">AI Based Weather Application</a>
             </li>
             <li>
                 <a href="http://127.0.0.1:5000" target = "_blank" id ="scanner" onmouseover="scannerin()" onmouseout="scannerout()">Barcode based AI FoodScanner</a>
