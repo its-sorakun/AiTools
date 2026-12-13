@@ -4,7 +4,7 @@
 > [!WARNING]
 > **ARCHIVED — NO LONGER MAINTAINED**
 >
-> These were early experiments—small API wrappers and quick prototypes from when I was first tinkering with LLM integrations. This repository is permanently frozen and will not receive further updates. I have moved on to engineering far more complex, deeper systems that completely outclass everything here; this stays up strictly as an artifact of the early days.
+> These started out as early experiments tinkering with LLM APIs and ended up doubling as my university project ideas—mostly small API wrappers and quick prototypes. This repo is archived and won't be updated anymore; I've moved on to building much deeper, more complex systems now, so I'm leaving this up for reference.
 >
 > You can check my latest projects on [GitHub](https://github.com/its-sorakun?tab=repositories) — might be related to AI, might not.
 
