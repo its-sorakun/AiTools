@@ -1,307 +1,89 @@
-# 🚀 AiTools Suite ✨
+<!-- Implementation: repository overview, archived status notice, tool summaries, layout, and local setup instructions for AiTools. -->
+# AiTools
 
-<div align="center">
-  <img src="https://img.shields.io/badge/Python-3.9+-blue.svg" alt="Python 3.9+">
-  <img src="https://img.shields.io/badge/Flask-3.1.1-green.svg" alt="Flask 3.1.1">
-  <img src="https://img.shields.io/badge/OpenAI-GPT--4o-orange.svg" alt="OpenAI GPT-4o">
-  <img src="https://img.shields.io/badge/Google-Gemini-orange.svg" alt="Gemini-2.5-flash">
-  <img src="https://img.shields.io/badge/AssemblyAI-AssemblyAI-orange.svg" alt="AssemblyAI">
-  <br>
-  <img src="https://img.shields.io/badge/Status-Active-brightgreen.svg" alt="Status: Active">
-</div>
+> [!WARNING]
+> **Archived:** This repository is now archived and will no longer be maintained. Leaving the code up for reference—currently building something much better to replace it.
 
-<p align="center">
-  ✨ A powerful collection of AI-powered tools for content analysis, weather forecasting, task management, and more. ✨
-</p>
+A collection of five small AI web tools built as early experiments around OpenAI, Google Gemini, AssemblyAI, and Flask.
 
-<div align="center">
-  <img src="https://raw.githubusercontent.com/Platane/snk/output/github-contribution-grid-snake.svg" alt="GitHub Contribution Snake Animation" width="80%">
-</div>
+## Tools
 
----
+| Tool | Stack | Model(s) | Entry Point | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **FoodScanner** | Flask, Flask-RESTX, BeautifulSoup, ZXing | `gpt-4o-mini` | `foodscanner/foodscan.py` | Port `5000`; serves UI at `/` and Swagger at `/api/docs` |
+| **WebSummary** | Flask, Flask-RESTX, BeautifulSoup | `gpt-4o` | `WebSummary/websummary.py` | Port `5001`; API + Swagger at `/api/docs`, static UI in `WebSummary/templates/` |
+| **VideoSum** | Flask, Flask-RESTX, `yt-dlp`, `moviepy`, AssemblyAI | AssemblyAI + `gpt-4o` | `videosum/vdsum.py` | Port `5100`; API + Swagger at `/api/docs`, static UI in `videosum/templates/` |
+| **AIWeather** | Client-side HTML/CSS/JS | `gemini-2.0-flash` | `AiWeather/javascript/AiWeather.html` | Uses OpenWeatherMap + AQICN + Gemini |
+| **AI Journal** | Client-side HTML/CSS/JS, `localStorage` | `gemini-2.0-flash` | `todolist/list.html` | Stores notes locally and summarizes drafts with Gemini |
+| **Index Hub** | Static HTML/CSS/JS | — | `index/other-links.html` | Launcher linking to all five apps |
 
-## 📋 Table of Contents 📚
+## How Each Tool Works
 
-- [🔍 Overview](#-overview)
-- [📱 Applications](#-applications)
-  - [🍎 FoodScanner](#-foodscanner)
-  - [📄 WebSummary](#-websummary)
-  - [🎬 VideoSum](#-videosum)
-  - [☁️ AIWeather](#-aiweather)
-  - [📝 TodoList/Journal](#-todolistjournal)
-- [⚙️ Installation](#-installation)
-- [🔐 Environment Setup](#-environment-setup)
-- [📚 API Documentation](#-api-documentation)
-- [🏗️ Architecture](#-architecture)
-- [🔒 Security](#-security)
+- **FoodScanner (`foodscanner/`)**: Scans barcodes from the browser camera via `@zxing/library`, scrapes product details from OpenFoodFacts, and sends them to `gpt-4o-mini` for a nutritional breakdown (`POST /api/scan` or `POST /scan`). Includes `foodscanner.bat` and `ngrok.exe` for HTTPS camera testing on mobile.
+- **WebSummary (`WebSummary/`)**: Fetches a target webpage, extracts `<p>` text with BeautifulSoup, and summarizes it with `gpt-4o` (`GET`/`POST /api/summary` or `GET /submit/?query=...`).
+- **VideoSum (`videosum/`)**: Downloads a YouTube video via `yt-dlp`, extracts `.wav` audio with `moviepy`, transcribes it with AssemblyAI, summarizes the transcript with `gpt-4o`, and appends the output to `videosum/output.txt` (`GET`/`POST /api/video` or `GET /submit/?query=...`). Use `videosum/del.bat` to clear downloaded media in `videosum/videos/`.
+- **AIWeather (`AiWeather/javascript/`)**: Looks up weather (OpenWeatherMap) and AQI (AQICN) by city name or browser geolocation, then passes the snapshot into `gemini-2.0-flash` to answer questions.
+- **AI Journal (`todolist/`)**: Saves titled journal entries in `localStorage` (`journalEntries`) and uses `gemini-2.0-flash` to condense draft text into note lines.
 
+## Repository Structure
 
----
-
-## 🔍 Overview 🌟
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original.svg" alt="html5" width="40" height="40"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original.svg" alt="css3" width="40" height="40"/>
-</div>
-
-🧠 **AiTools Suite** is a collection of AI-powered web applications designed to simplify various tasks through the power of artificial intelligence. Each tool in the suite leverages modern AI technologies like OpenAI's GPT models, Google's Gemini, AssemblyAI, and more to provide intelligent analysis and automation.
-
-💡 The suite follows a consistent architecture with:
-- 🧩 Modular design patterns
-- 🌐 RESTful APIs with Swagger documentation
-- 🔑 Secure environment variable management
-
----
-
-## 📱 Applications 🛠️
-
-### 🍎 FoodScanner 🥗
-
-<div align="center">
-  <img src="https://img.shields.io/badge/AI-Powered-brightgreen.svg" alt="AI-Powered">
-  <img src="https://img.shields.io/badge/OpenAI-GPT--4o-orange.svg" alt="OpenAI GPT-4o">
-</div>
-
-**Description:** 📱 Scan food barcodes and get detailed nutritional analysis powered by OpenAI's GPT-4o.
-
-**✨ Features:**
-- 📷 Barcode scanning via web interface
-- 🔄 Integration with OpenFoodFacts database
-- 📊 Detailed nutritional analysis and health assessment
-- ⚠️ Identification of potentially harmful ingredients
-- 🌐 RESTful API with Swagger UI documentation
-- 🤖 Uses OpenAI's GPT-4o for text generation
-
-**🚀 Usage:**
-```bash
-cd foodscanner
-python foodscan.py
-# Access at http://localhost:5000
-# API docs at http://localhost:5000/api/docs
+```text
+AiTools/
+├── AiWeather/javascript/   # Static weather + AQI + Gemini frontend
+├── WebSummary/             # Flask API (port 5001) + static frontend templates
+├── foodscanner/            # Flask app + UI (port 5000) + ngrok helper
+├── index/                  # Launcher page linking all tools
+├── todolist/               # Static AI journal frontend
+├── videosum/               # Flask API (port 5100) + static frontend templates
+├── requirements.txt        # Python dependencies
+├── .env                    # Backend API keys (gitignored)
+└── env-config.js           # Client-side API keys on window.ENV (gitignored)
 ```
 
-### 📄 WebSummary 📝
+## Setup
 
-<div align="center">
-  <img src="https://img.shields.io/badge/AI-Powered-brightgreen.svg" alt="AI-Powered">
-  <img src="https://img.shields.io/badge/OpenAI-GPT--4o-orange.svg" alt="OpenAI GPT-4o">
-</div>
-
-**Description:** 🔍 Summarize web page content with a single click using OpenAI's GPT-4o.
-
-**✨ Features:**
-- 🔗 URL-based content extraction
-- 🧠 AI-powered summarization
-- 📝 Clean, paragraph-format summaries
-- 🌐 RESTful API with Swagger UI documentation
-- 🤖 Uses OpenAI's GPT-4o for summarization
-
-**🚀 Usage:**
+### 1. Python dependencies
 ```bash
-cd WebSummary
-python websummary.py
-# Access at http://localhost:5001
-# API docs at http://localhost:5001/api/docs
-```
-
-### 🎬 VideoSum 📹
-
-<div align="center">
-  <img src="https://img.shields.io/badge/AI-Powered-brightgreen.svg" alt="AI-Powered">
-  <img src="https://img.shields.io/badge/OpenAI-GPT--4o-orange.svg" alt="OpenAI GPT-4o">
-  <img src="https://img.shields.io/badge/AssemblyAI-Transcription-blue.svg" alt="AssemblyAI">
-</div>
-
-**Description:** 📽️ Download, transcribe, and summarize YouTube videos automatically.
-
-**✨ Features:**
-- 📥 YouTube video downloading
-- 🔊 Audio extraction and transcription via AssemblyAI
-- 🧠 AI-powered summarization with OpenAI's GPT-4o
-- 💾 Output saving to text files
-- 🌐 RESTful API with Swagger UI documentation
-- 🤖 Uses OpenAI's GPT-4o for summarization
-
-**🚀 Usage:**
-```bash
-cd videosum
-python vdsum.py
-# Access at http://localhost:5100
-# API docs at http://localhost:5100/api/docs
-```
-
-### ☁️ AIWeather 🌦️
-
-<div align="center">
-  <img src="https://img.shields.io/badge/AI-Powered-brightgreen.svg" alt="AI-Powered">
-  <img src="https://img.shields.io/badge/Google-Gemini-orange.svg" alt="Google Gemini">
-</div>
-
-**Description:** 🌤️ Get detailed weather forecasts and air quality information with AI-powered insights.
-
-**✨ Features:**
-- 📍 Current location detection
-- 🌡️ Weather and air quality data retrieval
-- 💬 Natural language queries about weather conditions
-- 📱 Modern, responsive UI
-- 🤖 Uses Google Gemini for text generation
-
-**🚀 Usage:**
-```bash
-cd AIWeather
-# Open AIWeather.html in a web browser
-```
-
-### 📝 TodoList/Journal 📓
-
-<div align="center">
-  <img src="https://img.shields.io/badge/AI-Powered-brightgreen.svg" alt="AI-Powered">
-  <img src="https://img.shields.io/badge/Google-Gemini-orange.svg" alt="Google Gemini">
-</div>
-
-**Description:** ✅ AI-enhanced task management and journaling application.
-
-**✨ Features:**
-- ✏️ Task creation and management
-- 📔 Journal entry capabilities
-- 🧠 AI-powered insights and suggestions
-- 🎨 Clean, intuitive interface
-- 🤖 Uses Google Gemini for text generation
-
-**🚀 Usage:**
-```bash
-cd todolist
-# Open index.html in a web browser
-```
-
----
-
-## ⚙️ Installation 🔧
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/git/git-original.svg" alt="git" width="40" height="40"/>
-  <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/>
-</div>
-
-1. 📥 **Clone the repository:**
-```bash
-git clone https://github.com/yourusername/AiTools.git
+git clone https://github.com/its-sorakun/AiTools.git
 cd AiTools
-```
-
-2. 📦 **Install dependencies:**
-```bash
 pip install -r requirements.txt
 ```
 
-3. 🔐 **Set up environment variables** (see [Environment Setup](#-environment-setup))
+`VideoSum` also requires `ffmpeg` on `PATH` for `yt-dlp` / `moviepy` audio handling.
 
-4. 🚀 **Run the desired application** (see individual application instructions above)
+### 2. Environment configuration
 
----
+Create `.env` in the repository root for the Python backends:
 
-## 🔐 Environment Setup 🛠️
-
-<div align="center">
-  <img src="https://img.shields.io/badge/Security-First-red.svg" alt="Security First">
-</div>
-
-🔑 Create a `.env` file in the root directory with the following variables:
-
-```
-# 🤖 OpenAI API
+```env
 OPENAI_API_KEY=your_openai_api_key
-
-# 🎙️ AssemblyAI API
 ASSEMBLYAI_API_KEY=your_assemblyai_api_key
-
-# 🧠 Google Gemini API
-GEMINI_API_KEY=your_gemini_api_key
-
-# ☁️ Weather APIs
-OPENWEATHER_API_KEY=your_openweather_api_key
-AQICN_API_KEY=your_aqicn_api_key
 ```
 
-💻 For JavaScript applications, the environment variables are loaded from `env-config.js`.
+Create `env-config.js` in the repository root for the browser-only apps (`AIWeather` and `AI Journal`):
 
----
-
-## 📚 API Documentation 📋
-
-<div align="center">
-  <img src="https://img.shields.io/badge/Swagger-UI-green.svg" alt="Swagger UI">
-  <img src="https://img.shields.io/badge/REST-API-blue.svg" alt="REST API">
-</div>
-
-🌐 Each application with an API (FoodScanner, WebSummary, VideoSum) includes Swagger UI documentation accessible at:
-
-- 🍎 FoodScanner: `http://localhost:5000/api/docs`
-- 📄 WebSummary: `http://localhost:5001/api/docs`
-- 🎬 VideoSum: `http://localhost:5100/api/docs`
-
-✨ These interactive documentation pages allow you to:
-- 🔍 View available endpoints
-- 🧪 Test API calls directly from the browser
-- 📊 See request/response models
-- 📝 Understand API parameters
-
----
-
-## 🏗️ Architecture 🔨
-
-<div align="center">
-  <img src="https://img.shields.io/badge/Design-Modular-blue.svg" alt="Modular Design">
-  <img src="https://img.shields.io/badge/Pattern-MVC-green.svg" alt="MVC Pattern">
-</div>
-
-🧩 The AiTools Suite follows a consistent architecture across applications:
-
-```
-application/
-├── 📄 app.py (or similar main file)
-├── 🧠 services.py (business logic)
-├── 🔧 utils.py (utilities and helpers)
-├── 🎨 templates/ (HTML templates)
-└── 🖼️ static/ (CSS, JS, images)
+```js
+window.ENV = {
+  OPENWEATHER_API_KEY: "your_openweather_api_key",
+  AQICN_API_KEY: "your_aqicn_api_key",
+  GEMINI_API_KEY: "your_gemini_api_key"
+};
 ```
 
-🌟 **Key architectural principles:**
-- 🧩 **Modular Design**: Separation of concerns between UI, business logic, and utilities
-- 🌐 **RESTful APIs**: Consistent API design with proper status codes and error handling
-- 🔐 **Environment Management**: Centralized environment variable handling
-- 📚 **Documentation**: Swagger UI for API documentation
+### 3. Running locally
 
----
+Start any Flask backend you need:
 
-## 🔒 Security 🛡️
+```bash
+python foodscanner/foodscan.py    # http://127.0.0.1:5000
+python WebSummary/websummary.py   # http://127.0.0.1:5001
+python videosum/vdsum.py          # http://127.0.0.1:5100
+```
 
-<div align="center">
-  <img src="https://img.shields.io/badge/Security-Best_Practices-red.svg" alt="Security Best Practices">
-  <img src="https://img.shields.io/badge/Data-Protected-blue.svg" alt="Data Protected">
-</div>
+Serve the repository root over HTTP for the static frontends (`index/`, `AIWeather`, `todolist`, and the `WebSummary`/`VideoSum` HTML pages), since browsers block ES module imports over `file://`:
 
-🔐 The AiTools Suite implements several security best practices:
+```bash
+python -m http.server 5500
+```
 
-- 🔑 **API Key Management**: All API keys are stored in environment variables
-- ✅ **Input Validation**: Proper validation of user inputs
-- 🚫 **Error Handling**: Secure error handling that doesn't expose sensitive information
-- 🙈 **.gitignore**: Configuration to prevent sensitive files from being committed
-
----
-
-<div align="center">
-  <img src="https://img.shields.io/badge/Made_with-❤️-red.svg" alt="Made with Love">
-  <img src="https://img.shields.io/badge/Powered_by-AI-blue.svg" alt="Powered by AI">
-  <br>
-  <p>Created with ❤️ by SoraKun</p>
-</div>
-
-<div align="center">
-  <a href="https://github.com/yourusername/AiTools/stargazers"><img src="https://img.shields.io/github/stars/yourusername/AiTools?style=social" alt="Stars"></a>
-  <a href="https://github.com/yourusername/AiTools/network/members"><img src="https://img.shields.io/github/forks/yourusername/AiTools?style=social" alt="Forks"></a>
-  <a href="https://github.com/yourusername/AiTools/issues"><img src="https://img.shields.io/github/issues/yourusername/AiTools?style=social" alt="Issues"></a>
-</div>
+Then open `http://127.0.0.1:5500/index/other-links.html`.
