@@ -2,7 +2,11 @@
 # AiTools
 
 > [!WARNING]
-> **Archived:** This repository is now archived and will no longer be maintained. Leaving the code up for reference—currently building something much better to replace it.
+> **ARCHIVED — NO LONGER MAINTAINED**
+>
+> These were early experiments—small API wrappers and quick prototypes from when I was first tinkering with LLM integrations. This repository is permanently frozen and will not receive further updates. I have moved on to engineering far more complex, deeper systems that completely outclass everything here; this stays up strictly as an artifact of the early days.
+>
+> You can check my latest projects on [GitHub](https://github.com/its-sorakun?tab=repositories) — might be related to AI, might not.
 
 A collection of five small AI web tools built as early experiments around OpenAI, Google Gemini, AssemblyAI, and Flask.
 
